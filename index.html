@@ -73,7 +73,7 @@ body { background-color: var(--bg); margin: 0; padding: 0; display: flex; justif
     <div class="search-container">
         <div style="position: relative;">
             <div id="smsTimer" style="position:absolute; right:2px; top:-16px; font-weight:bold; color:var(--amber); font-size:0.75rem; display:none; z-index: 1002;"></div>
-            <input type="text" id="customerSearch" oninput="searchCustomer()" placeholder="🔍 Search Customers..." autocomplete="off">
+            <input type="text" id="customerSearch" oninput="searchCustomer()" onfocus="handleSearchFocus()" placeholder="🔍 Search Customers..." autocomplete="off">
             <div id="liveSignal" class="signal-indicator signal-red"></div>
         </div>
         <div id="searchResults" class="search-results"></div>
@@ -457,11 +457,16 @@ function clearBackupHold() { if (backupHoldTimer) clearTimeout(backupHoldTimer);
 
 const totalClickTracker = {};
 
+function getCleanDisplayName(name) {
+    if (!name) return '';
+    let n = name.startsWith('×') ? name.substring(1) : name;
+    return n.replace(/#/g, '').replace(/\s+/g, ' ').trim();
+}
+
 function logSystemActivity(action, name) {
     let logs = JSON.parse(localStorage.getItem('system_activities')) || [];
     const timeLabel = getFormattedTime().split('|')[0];
-    let cleanName = name;
-    if (cleanName && cleanName.startsWith('×')) { cleanName = cleanName.substring(1); }
+    let cleanName = getCleanDisplayName(name);
     logs.unshift(`${action.charAt(0).toUpperCase() + action.slice(1)} ${cleanName} at ${timeLabel}`);
     if (logs.length > 7) logs = logs.slice(0, 7);
     localStorage.setItem('system_activities', JSON.stringify(logs));
@@ -546,8 +551,7 @@ function renderShortcuts() {
         box.onmouseup = box.onmouseleave = box.ontouchend = () => handleHoldEnd();
         box.onclick = () => handleShortcutClick(i);
         if (c) {
-            let displayName = c.name;
-            if (displayName && displayName.startsWith('×')) { displayName = displayName.substring(1); }
+            let displayName = getCleanDisplayName(c.name);
             let names = displayName.trim().split(/\s+/);
             box.innerHTML = names.length > 1 ? `${names[0]}<br>${names[1]}` : names[0];
         } else { box.innerHTML = '+'; }
@@ -583,13 +587,15 @@ function updateBill(id, action) {
         if(c.history.length > 10) { c.history = c.history.slice(0, 10); }
     }
     
-    const isW = c.phone && c.phone.toLowerCase().includes('w');
+    const trimmedPhone = c.phone ? c.phone.trim() : '';
+    const isValidPhone = trimmedPhone !== '' && /^w?\+?[0-9\s-]+$/i.test(trimmedPhone) && /\d/.test(trimmedPhone);
+    const isW = isValidPhone && trimmedPhone.toLowerCase().startsWith('w');
     
     saveLocalOnly(); 
     if (window.syncIndividual) window.syncIndividual(c);
 
-    if (c.phone && c.phone.trim() !== '') {
-        let cleanPhone = c.phone.toLowerCase().replace(/w/g, '').replace(/\s/g, "");
+    if (isValidPhone) {
+        let cleanPhone = trimmedPhone.toLowerCase().replace(/^w/i, '').replace(/[\s-]/g, "");
         if (cleanPhone.startsWith('0')) cleanPhone = '+92' + cleanPhone.slice(1);
         
         let msg = action === 'add' ? `SMS from Haider Sweets.\nAdd + ${formatAmount(amt)}\nTotal = ${formatAmount(c.total)}` : `SMS from Haider Sweets.\nReceive - ${formatAmount(amt)}\nTotal = ${formatAmount(c.total)}`;
@@ -753,8 +759,8 @@ function updateUI() {
     renderShortcuts();
     window.customers.sort((a, b) => {
         if (!a || !b) return 0;
-        let nameA = a.name.startsWith('×') ? a.name.substring(1) : a.name;
-        let nameB = b.name.startsWith('×') ? b.name.substring(1) : b.name;
+        let nameA = getCleanDisplayName(a.name);
+        let nameB = getCleanDisplayName(b.name);
         return nameA.toLowerCase().localeCompare(nameB.toLowerCase());
     });
     
@@ -762,7 +768,7 @@ function updateUI() {
     else {
         alphaNav.style.display = 'flex'; showAllBtn.style.display = 'none';
         const activeLetters = [...new Set(window.customers.filter(c=>c).map(c => {
-            let nameForChar = c.name.startsWith('×') ? c.name.substring(1) : c.name;
+            let nameForChar = getCleanDisplayName(c.name);
             let char = nameForChar.trim().charAt(0).toUpperCase();
             return /[A-Z]/.test(char) ? char : '#';
         }))].sort();
@@ -774,7 +780,7 @@ function updateUI() {
     let currentHTML = '';
     window.customers.forEach((c) => {
         if (!c || (singleViewId !== null && c.id !== singleViewId)) return;
-        let nameForChar = c.name.startsWith('×') ? c.name.substring(1) : c.name;
+        let nameForChar = getCleanDisplayName(c.name);
         let char = nameForChar.trim().charAt(0).toUpperCase();
         if (!/[A-Z]/.test(char)) char = '#';
         if (char !== lastLetter && singleViewId === null) {
@@ -786,7 +792,7 @@ function updateUI() {
             const parts = c.lastTime.split('|');
             displayTime = (Date.now() - parseInt(parts[1]) > 86400000) ? parts[0].split(' ')[0] + ' ' + parts[0].split(' ')[1] : parts[0].split(' ')[2] + ' ' + parts[0].split(' ')[3];
         }
-        let viewName = c.name.startsWith('×') ? c.name.substring(1) : c.name;
+        let viewName = getCleanDisplayName(c.name);
         currentHTML += `<div class="customer-box"><div class="customer-name" ondblclick="editCustomer(${c.id})">${viewName}</div><div class="total-amount" onclick="deleteTracker(${c.id})">Rs. ${formatAmount(Math.round(c.total))}</div><input type="text" inputmode="decimal" id="input-${c.id}" class="input-box" placeholder="Amount" oninput="handleAmountInput(event, this)"><div class="button-group"><button class="btn btn-add" onclick="updateBill(${c.id}, 'add')">Add</button><button class="btn btn-receive" onclick="updateBill(${c.id}, 'receive')">Receive</button></div>${displayTime ? `<div class="last-update-tag" onclick="showHistory(${c.id})">${displayTime}</div>` : ''}</div>`;
     });
     
@@ -809,6 +815,56 @@ function updateUI() {
     list.innerHTML = currentHTML;
 }
 
+function renderHashCustomersSuggestions(res, qInput) {
+    const hashFiltered = window.customers.filter(c => c && c.name && c.name.includes('#'));
+    if (hashFiltered.length === 0) {
+        res.style.display = 'none';
+        return;
+    }
+    res.innerHTML = '';
+    res.style.display = 'block';
+    const hashTotal = hashFiltered.reduce((sum, c) => sum + (c ? (c.total || 0) : 0), 0);
+    const hashSummaryRow = document.createElement('div');
+    hashSummaryRow.innerHTML = `<span style="color:#ffffff; font-weight:700;">Rs. ${formatAmount(Math.round(hashTotal))}</span>`;
+    hashSummaryRow.style.background = 'rgba(255, 193, 7, 0.1)';
+    hashSummaryRow.style.cursor = 'default';
+    res.appendChild(hashSummaryRow);
+
+    hashFiltered.forEach(c => {
+        const row = document.createElement('div');
+        let searchName = getCleanDisplayName(c.name);
+        row.innerHTML = `<span style="color:var(--success);">${searchName}</span> <span style="color:#ffffff; font-weight:500;">(Rs. ${formatAmount(Math.round(c.total))})</span>`;
+        row.onclick = () => { 
+            if (window.assigningShortcutIndex !== undefined) {
+                let shortcuts = JSON.parse(localStorage.getItem('shortcuts')) || [null,null,null,null,null,null];
+                shortcuts[window.assigningShortcutIndex] = c.id;
+                localStorage.setItem('shortcuts', JSON.stringify(shortcuts));
+                window.assigningShortcutIndex = undefined;
+                res.style.display = 'none'; qInput.value = ''; updateUI(); 
+            } else {
+                singleViewId = c.id; res.style.display = 'none'; qInput.value = ''; updateUI(); 
+            }
+        };
+        res.appendChild(row);
+    });
+}
+
+function handleSearchFocus() {
+    const qInput = document.getElementById('customerSearch');
+    const res = document.getElementById('searchResults');
+    if (qInput.value.trim() === '') {
+        renderHashCustomersSuggestions(res, qInput);
+    }
+}
+
+document.addEventListener('click', function(e) {
+    const container = document.querySelector('.search-container');
+    const res = document.getElementById('searchResults');
+    if (container && res && !container.contains(e.target)) {
+        res.style.display = 'none';
+    }
+});
+
 function searchCustomer() {
     const qInput = document.getElementById('customerSearch');
     const q = qInput.value.toLowerCase().trim();
@@ -816,7 +872,11 @@ function searchCustomer() {
     res.innerHTML = '';
 
     if (q.length < 1) { 
-        res.style.display = 'none'; 
+        if (document.activeElement === qInput) {
+            renderHashCustomersSuggestions(res, qInput);
+        } else {
+            res.style.display = 'none'; 
+        }
         if (window.assigningShortcutIndex !== undefined) window.assigningShortcutIndex = undefined;
         return; 
     }
@@ -826,10 +886,12 @@ function searchCustomer() {
     
     if (isNumeric) {
         filtered = window.customers.filter(c => c && Math.round(c.total).toString().includes(q));
+    } else if (q === '#') {
+        filtered = window.customers.filter(c => c && c.name && c.name.includes('#'));
     } else {
         filtered = window.customers.filter(c => {
             if (!c) return false;
-            let targetName = c.name.startsWith('×') ? c.name.substring(1) : c.name;
+            let targetName = getCleanDisplayName(c.name);
             return targetName.toLowerCase().includes(q);
         });
     }
@@ -840,7 +902,7 @@ function searchCustomer() {
         if (q === '#') {
             const hashTotal = filtered.reduce((sum, c) => sum + (c ? (c.total || 0) : 0), 0);
             const hashSummaryRow = document.createElement('div');
-            hashSummaryRow.innerHTML = `<span style="color:#ffffff; font-weight:700;">Total (# Customers): Rs. ${formatAmount(Math.round(hashTotal))}</span>`;
+            hashSummaryRow.innerHTML = `<span style="color:#ffffff; font-weight:700;">Rs. ${formatAmount(Math.round(hashTotal))}</span>`;
             hashSummaryRow.style.background = 'rgba(255, 193, 7, 0.1)';
             hashSummaryRow.style.cursor = 'default';
             res.appendChild(hashSummaryRow);
@@ -859,12 +921,8 @@ function searchCustomer() {
 
         filtered.forEach(c => {
             const row = document.createElement('div');
-            let searchName = c.name.startsWith('×') ? c.name.substring(1) : c.name;
-            if (isNumeric) {
-                row.innerHTML = `<span style="color:var(--success);">${searchName}</span> <span style="color:#ffffff; font-weight:500;">(Rs. ${formatAmount(Math.round(c.total))})</span>`;
-            } else {
-                row.textContent = searchName;
-            }
+            let searchName = getCleanDisplayName(c.name);
+            row.innerHTML = `<span style="color:var(--success);">${searchName}</span> <span style="color:#ffffff; font-weight:500;">(Rs. ${formatAmount(Math.round(c.total))})</span>`;
             row.onclick = () => { 
                 if (window.assigningShortcutIndex !== undefined) {
                     let shortcuts = JSON.parse(localStorage.getItem('shortcuts')) || [null,null,null,null,null,null];
@@ -970,7 +1028,7 @@ async function deleteTracker(id) {
     if (totalClickTracker[id].count >= 3) {
         totalClickTracker[id].count = 0;
         const c = window.customers.find(x => x && x.id === id);
-        let delConfirmName = c.name.startsWith('×') ? c.name.substring(1) : c.name;
+        let delConfirmName = getCleanDisplayName(c.name);
         if (await window.customConfirm(`Delete ${delConfirmName}?`)) { 
             logSystemActivity('delete', c.name);
             window.customers = window.customers.filter(x => x && x.id !== id); 
@@ -1003,7 +1061,7 @@ function showHistory(id) {
     const c = window.customers.find(x => x && x.id === id);
     if (!c || !c.history) return;
     const header = document.getElementById('histHeader');
-    let hName = c.name.startsWith('×') ? c.name.substring(1) : c.name;
+    let hName = getCleanDisplayName(c.name);
 
     let totalReceived = 0;
     let lastMonthReceived = 0;
@@ -1174,7 +1232,7 @@ function showCalculatedLastUpdate() {
                 const parts = c.lastTime.split('|');
                 const ts = parseInt(parts[1]);
                 if (!latest || ts > latest.ts) { 
-                    let cleanLName = c.name.startsWith('×') ? c.name.substring(1) : c.name;
+                    let cleanLName = getCleanDisplayName(c.name);
                     latest = { name: cleanLName, time: parts[0], ts: ts }; 
                 }
             }
