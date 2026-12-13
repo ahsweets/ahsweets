@@ -95,7 +95,7 @@ body { background-color: var(--bg); margin: 0; padding: 0; display: flex; justif
         <h3 style="margin-top:0; font-size:1rem; color:var(--text-dark)">+ Add New Customer</h3>
         <input id="newCustomerName" type="text" placeholder="Customer Name" class="input-box">
         <div style="position: relative;">
-            <input id="newCustomerPhone" type="text" placeholder="Phone Number (or n)" class="input-box">
+            <input id="newCustomerPhone" type="text" placeholder="Phone Number" class="input-box">
             <div onclick="pickContact()" style="position: absolute; right: 12px; top: 18px; cursor: pointer; font-size: 1.4rem;" title="Pick from Contacts">👥</div>
         </div>
         <button class="btn btn-add" style="width:100%" onclick="addNewCustomer()">Create Account</button>
@@ -332,7 +332,7 @@ window.pullFromCloud = async function() {
             window.customers = rawList.map(it => {
                 let hArr = it.H || [];
                 if (it.C && it.C.startsWith('×')) { hArr = []; }
-                return { id: it.I || Date.now(), name: it.C, phone: it.P || "n", total: it.T, history: hArr, lastTime: it.L || "" };
+                return { id: it.I || Date.now(), name: it.C, phone: it.P || "", total: it.T, history: hArr, lastTime: it.L || "" };
             });
             const cloudSyncTime = cloudData.lastSyncTime || getStatusPattern();
             localStorage.setItem('customers', JSON.stringify(window.customers));
@@ -471,7 +471,7 @@ function getFormattedTime() {
     const now = new Date();
     const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     let hr = now.getHours(); const ampm = hr >= 12 ? 'pm' : 'am'; hr = hr % 12 || 12;
-    return `${now.getDate()} ${months[now.getMonth()]} ${hr}:${now.getMinutes().toString().padStart(2, '0')} ${ampm}|${now.getTime()}`;
+    return `${now.getDate()} ${months[now.getMonth()]} ${hr}:${now.getMinutes().toString().padStart(2,'0')} ${ampm}|${now.getTime()}`;
 }
 function formatAmount(n) { return Number(n).toLocaleString('en-IN'); }
 
@@ -579,7 +579,7 @@ function updateBill(id, action) {
     if (c.name && c.name.startsWith('×')) {
         c.history = [];
     } else {
-        c.history.unshift({ a: (action === 'add' ? '+' : '-') + amt + productStr, t: c.total, d: timeLabel });
+        c.history.unshift({ a: (action === 'add' ? '+' : '-') + amt + productStr, t: c.total, d: timeLabel, ts: Date.now() });
         if(c.history.length > 10) { c.history = c.history.slice(0, 10); }
     }
     
@@ -588,11 +588,11 @@ function updateBill(id, action) {
     saveLocalOnly(); 
     if (window.syncIndividual) window.syncIndividual(c);
 
-    if (c.phone && c.phone !== 'n') {
+    if (c.phone && c.phone.trim() !== '') {
         let cleanPhone = c.phone.toLowerCase().replace(/w/g, '').replace(/\s/g, "");
         if (cleanPhone.startsWith('0')) cleanPhone = '+92' + cleanPhone.slice(1);
         
-        let msg = action === 'add' ? `SMS from Haider Sweets.\nAdd :- ${formatAmount(amt)}\nTotal :- ${formatAmount(c.total)}` : `SMS from Haider Sweets.\nReceive :- ${formatAmount(amt)}\nTotal :- ${formatAmount(c.total)}`;
+        let msg = action === 'add' ? `SMS from Haider Sweets.\nAdd + ${formatAmount(amt)}\nTotal = ${formatAmount(c.total)}` : `SMS from Haider Sweets.\nReceive - ${formatAmount(amt)}\nTotal = ${formatAmount(c.total)}`;
         
         if (isW) {
             const tempInput = document.createElement("textarea");
@@ -744,7 +744,10 @@ function updateUI() {
     const alphaNav = document.getElementById('alpha-nav');
     const showAllBtn = document.getElementById('showAllBtnTop');
     const searchInput = document.getElementById('customerSearch');
-    const totalMoney = window.customers.reduce((sum, c) => sum + (c ? (c.total || 0) : 0), 0);
+    const totalMoney = window.customers.reduce((sum, c) => {
+        if (!c || (c.name && c.name.includes('#'))) return sum;
+        return sum + (c.total || 0);
+    }, 0);
     searchInput.placeholder = `🔍 Search ${window.customers.length} Customers...`;
     list.innerHTML = '';
     renderShortcuts();
@@ -833,6 +836,15 @@ function searchCustomer() {
 
     if (filtered.length > 0 || (!isNumeric && "new customers".includes(q))) {
         res.style.display = 'block';
+
+        if (q === '#') {
+            const hashTotal = filtered.reduce((sum, c) => sum + (c ? (c.total || 0) : 0), 0);
+            const hashSummaryRow = document.createElement('div');
+            hashSummaryRow.innerHTML = `<span style="color:#ffffff; font-weight:700;">Total (# Customers): Rs. ${formatAmount(Math.round(hashTotal))}</span>`;
+            hashSummaryRow.style.background = 'rgba(255, 193, 7, 0.1)';
+            hashSummaryRow.style.cursor = 'default';
+            res.appendChild(hashSummaryRow);
+        }
         
         if (!isNumeric && "new customers".includes(q)) {
             const newRow = document.createElement('div');
@@ -894,7 +906,7 @@ function addNewCustomer() {
         if (!c) return false;
         const cName = c.name.trim().toLowerCase();
         const cPhone = c.phone.trim().toLowerCase();
-        return cName === nVal || (pVal !== 'n' && pVal !== '' && cPhone === pVal);
+        return cName === nVal || (pVal !== '' && cPhone === pVal);
     });
 
     if (existing) {
@@ -911,7 +923,7 @@ function addNewCustomer() {
     let rawName = n.value.trim();
     let hArr = [];
     if (rawName.startsWith('×')) { hArr = []; }
-    const newCust = { id: Date.now(), name: rawName, phone: p.value.trim() || "n", total: 0, history: hArr, lastTime: "" };
+    const newCust = { id: Date.now(), name: rawName, phone: p.value.trim(), total: 0, history: hArr, lastTime: "" };
     window.customers.push(newCust);
     saveLocalOnly();
     n.value = ''; p.value = '';
@@ -968,12 +980,69 @@ async function deleteTracker(id) {
     }
 }
 
+function parseHistoryTimestamp(it) {
+    if (it.ts) return Number(it.ts);
+    if (!it.d) return Date.now();
+    const months = { Jan:0, Feb:1, Mar:2, Apr:3, May:4, Jun:5, Jul:6, Aug:7, Sep:8, Oct:9, Nov:10, Dec:11 };
+    const parts = it.d.trim().split(/\s+/);
+    if (parts.length >= 2 && months[parts[1]] !== undefined) {
+        const day = parseInt(parts[0], 10);
+        const month = months[parts[1]];
+        const now = new Date();
+        let year = now.getFullYear();
+        let parsed = new Date(year, month, day);
+        if (parsed.getTime() > now.getTime() + 86400000) {
+            parsed = new Date(year - 1, month, day);
+        }
+        return parsed.getTime();
+    }
+    return Date.now();
+}
+
 function showHistory(id) {
     const c = window.customers.find(x => x && x.id === id);
     if (!c || !c.history) return;
     const header = document.getElementById('histHeader');
     let hName = c.name.startsWith('×') ? c.name.substring(1) : c.name;
-    header.innerText = hName;
+
+    let totalReceived = 0;
+    let lastMonthReceived = 0;
+    let oldestTs = null;
+    const now = Date.now();
+    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+
+    c.history.forEach(it => {
+        const strA = String(it.a);
+        const itemTs = parseHistoryTimestamp(it);
+        if (oldestTs === null || itemTs < oldestTs) {
+            oldestTs = itemTs;
+        }
+        if (strA.startsWith('-')) {
+            const rawVal = strA.slice(1);
+            const dotIdx = rawVal.indexOf('.');
+            const numPart = parseFloat(dotIdx !== -1 ? rawVal.substring(0, dotIdx) : rawVal) || 0;
+            totalReceived += numPart;
+            if ((now - itemTs) <= thirtyDaysMs) {
+                lastMonthReceived += numPart;
+            }
+        }
+    });
+
+    let summaryHTML = '';
+    if (c.history.length > 0 && oldestTs !== null) {
+        const diffDays = Math.max(1, Math.floor((now - oldestTs) / (24 * 60 * 60 * 1000)));
+        if (diffDays > 30) {
+            const monthsCount = Math.max(1, Math.round(diffDays / 30));
+            const monthLabel = monthsCount === 1 ? '1 month' : `${monthsCount} months`;
+            summaryHTML += `<div style="color:#ffffff; font-size:0.78rem; font-weight:500; margin-top:6px;">${formatAmount(Math.round(totalReceived))} received in past ${monthLabel}</div>`;
+            summaryHTML += `<div style="color:#9ca3af; font-size:0.72rem; font-weight:500; margin-top:2px;">${formatAmount(Math.round(lastMonthReceived))} per month</div>`;
+        } else {
+            const dayLabel = diffDays === 1 ? '1 day' : `${diffDays} days`;
+            summaryHTML += `<div style="color:#ffffff; font-size:0.78rem; font-weight:500; margin-top:6px;">${formatAmount(Math.round(totalReceived))} received in past ${dayLabel}</div>`;
+        }
+    }
+
+    header.innerHTML = `<div>${hName}</div>${summaryHTML}`;
     let h = "";
     c.history.forEach(it => { 
         const strA = String(it.a);
@@ -1018,14 +1087,14 @@ window.editCustomer = function(id) {
     const c = window.customers.find(x => x && x.id === id);
     if (!c) return;
     document.getElementById('editCustName').value = c.name || '';
-    document.getElementById('editCustPhone').value = c.phone === 'n' ? '' : c.phone;
+    document.getElementById('editCustPhone').value = c.phone || '';
     document.getElementById('editCustomerOverlay').style.display = 'flex';
     document.getElementById('saveEditBtn').onclick = () => {
         const n = document.getElementById('editCustName').value.trim();
         const p = document.getElementById('editCustPhone').value.trim();
-        if (n && (c.name !== n || c.phone !== (p || 'n'))) {
+        if (n && (c.name !== n || (c.phone || '') !== p)) {
             c.name = n;
-            c.phone = p || "n";
+            c.phone = p;
             if (c.name.startsWith('×')) {
                 c.history = [];
             }
