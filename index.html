@@ -712,7 +712,7 @@ body {
             
             <div class="header-title-group">
                 <div class="header-title">Haider Sweets</div>
-                <div class="header-subtitle">Wholesale Ledger Pro</div>
+                <div class="header-subtitle">Wholesale Business 🔥</div>
             </div>
         </div>
     </div>
@@ -1566,7 +1566,7 @@ function renderHashCustomersSuggestions(res, qInput) {
     hashFiltered.forEach(c => {
         const row = document.createElement('div');
         let searchName = getCleanDisplayName(c.name);
-        row.innerHTML = `<span style="color:var(--success); font-weight:600;">${searchName}</span> <span style="color:#cbd5e1; font-weight:500;">(Rs. ${formatAmount(Math.round(c.total))})</span>`;
+        row.innerHTML = `<span style="color:var(--success); font-weight:600;">${searchName}</span> <span style="color:#cbd5e1; font-weight:500;">Rs. ${formatAmount(Math.round(c.total))}</span>`;
         row.onclick = () => { 
             if (window.assigningShortcutIndex !== undefined) {
                 let shortcuts = JSON.parse(localStorage.getItem('shortcuts')) || [null,null,null,null,null,null];
@@ -1656,7 +1656,7 @@ function searchCustomer() {
         filtered.forEach(c => {
             const row = document.createElement('div');
             let searchName = getCleanDisplayName(c.name);
-            row.innerHTML = `<span style="color:var(--success); font-weight:600;">${searchName}</span> <span style="color:#cbd5e1; font-weight:500;">(Rs. ${formatAmount(Math.round(c.total))})</span>`;
+            row.innerHTML = `<span style="color:var(--success); font-weight:600;">${searchName}</span> <span style="color:#cbd5e1; font-weight:500;">Rs. ${formatAmount(Math.round(c.total))}</span>`;
             row.onclick = () => { 
                 if (window.assigningShortcutIndex !== undefined) {
                     let shortcuts = JSON.parse(localStorage.getItem('shortcuts')) || [null,null,null,null,null,null];
