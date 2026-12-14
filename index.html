@@ -4,62 +4,688 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Haider Sweets Management</title>
-<meta name="theme-color" content="#1e1e1e">
-    <link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#090d16">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root { --primary: #059669; --success: #FFC107; --bg: #1e1e1e; --card: #2c2c2c; --text-dark: #e5e7eb; --text-light: #9ca3af; --border: #374151; --receive-red: #ef4444; --amber: #f59e0b; }
-body { background-color: var(--bg); margin: 0; padding: 0; display: flex; justify-content: center; -webkit-user-select: none; user-select: none; }
-#management-app { display: block; font-family: 'Inter', sans-serif; color: var(--text-dark); max-width: 600px; width: 100%; margin: 10px; padding: 15px; padding-right: 40px; border-radius: 16px; box-sizing: border-box; }
-.header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-.header-title { font-weight: 700; font-size: 1.1rem; color: var(--success); }
-#syncStatusLine { display: block; font-size: 0.75rem; font-weight: 600; margin-bottom: 10px; color: #9ca3af; transition: color 0.3s ease; }
-.search-container { position: sticky; top: 0; z-index: 1001; background: var(--bg); padding: 5px 0 10px 0; }
-#customerSearch { width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 10px; background: #2c2c2c; color: white; font-size: 1rem; box-sizing: border-box; -webkit-user-select: text; user-select: text; }
-.search-results { background: #333; border-radius: 0 0 10px 10px; max-height: 250px; overflow-y: auto; display: none; border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-.search-results div { padding: 12px; border-bottom: 1px solid var(--border); cursor: pointer; color: var(--success); }
-.alpha-nav { position: fixed; right: 2px; top: 50%; transform: translateY(-50%); flex-direction: column; z-index: 1000; background: rgba(30, 30, 30, 0.85); padding: 5px 0; border-radius: 10px; max-height: 90vh; overflow-y: auto; display: flex; }
-.alpha-nav a { font-size: 11px; color: var(--success); padding: 1px 6px; text-decoration: none; text-align: center; font-weight: 700; display: block; line-height: 1.4; }
-.letter-header { color: var(--success); font-size: 1.2rem; font-weight: 800; padding: 10px 0 5px 0; border-bottom: 1px solid var(--border); margin-top: 15px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
-.total-credit-grey { color: #888; font-size: 1rem; font-weight: 500; margin-left: 8px; cursor: pointer; }
-.customer-box { background: var(--card); padding: 18px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); position: relative; }
-.customer-name { font-weight: 700; font-size: 1.1rem; color: var(--text-dark); cursor: pointer; padding-right: 80px; }
-.total-amount { font-weight: 800; font-size: 1.3rem; color: var(--success); margin: 5px 0; display: block; cursor: pointer; }
-.last-update-tag { position: absolute; top: 12px; right: 12px; font-size: 0.65rem; color: var(--text-light); background: rgba(255,255,255,0.08); padding: 3px 7px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;}
-.input-box { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; font-size: 1rem; box-sizing: border-box; background: #2c2c2c; color: var(--text-dark); -webkit-user-select: text; user-select: text; }
-.button-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.btn { padding: 10px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
-.btn-add { background: var(--primary); color: white; }
-.btn-receive { background: var(--receive-red); color: white; }
-.btn-backup { background: #374151; color: white; }
-.add-new-section { margin-top: 30px; padding: 20px; background: #2c2c2c; border-radius: 12px; border: 2px dashed #4b5563; }
-.bottom-spacer { height: 280px; }
-#historyOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; display: none; justify-content: center; align-items: center; }
-.history-modal { background: #2c2c2c; width: 90%; max-width: 400px; border-radius: 20px; border: 1px solid var(--border); overflow: hidden; }
-.history-header { padding: 18px; background: #1e1e1e; font-weight: 800; color: var(--success); text-align: center; border-bottom: 1px solid var(--border); }
-#histContent { max-height: 350px; overflow-y: auto; }
-.history-item { padding: 10px 15px; border-bottom: 1px solid rgba(255,255,255,0.05); }
-.history-close { padding: 15px; text-align: center; background: var(--primary); color: white; cursor: pointer; font-weight: 700; }
-.show-all-btn { width: 100%; margin: 10px 0; padding: 12px; background: #374151; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; text-align: center; }
+:root {
+    --primary: #10b981;
+    --primary-glow: rgba(16, 185, 129, 0.35);
+    --success: #fbbf24;
+    --success-glow: rgba(251, 191, 36, 0.25);
+    --bg: #090d16;
+    --bg-gradient: radial-gradient(circle at 50% 0%, #131c31 0%, #090d16 70%);
+    --card: rgba(20, 28, 45, 0.72);
+    --card-solid: #141c2d;
+    --card-hover: rgba(28, 39, 62, 0.85);
+    --text-dark: #f8fafc;
+    --text-light: #94a3b8;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-bright: rgba(255, 255, 255, 0.16);
+    --receive-red: #f43f5e;
+    --receive-glow: rgba(244, 63, 94, 0.35);
+    --amber: #f59e0b;
+    --accent-blue: #3b82f6;
+}
 
-/* New Features CSS */
-.mini-popup { position: fixed; top: 15px; right: 15px; background: #ffffff; color: #1e1e1e; padding: 6px 10px; border-radius: 6px; display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; box-shadow: 0 4px 10px rgba(0,0,0,0.4); z-index: 10000; animation: popupSlideIn 0.3s ease-out; transition: opacity 0.4s ease; }
-@keyframes popupSlideIn { from { transform: translateX(50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-.popup-icon { width: 14px; height: 14px; flex-shrink: 0; }
-.popup-success { color: #059669; }
-.popup-error { color: #ef4444; }
-.shortcut-container { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 15px; background: #2c2c2c; padding: 8px; border-radius: 10px; border: 1px solid var(--border); box-sizing: border-box; height: 50px; }
-.shortcut-box { flex: 1; height: 100%; border: 1px dashed #4b5563; border-radius: 6px; display: flex; justify-content: center; align-items: center; cursor: pointer; color: var(--text-light); font-size: 7px; font-weight: 700; text-align: center; line-height: 1.1; overflow: hidden; }
-.shortcut-box.filled { border: 1px solid var(--primary); color: var(--success); background: rgba(5, 150, 105, 0.05); }
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
 
-/* Signal CSS */
-.signal-indicator { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: 0 0 5px rgba(0,0,0,0.5); transition: background-color 0.3s ease; }
-.signal-green { background-color: #059669; box-shadow: 0 0 8px #059669; }
-.signal-yellow { background-color: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-.signal-red { background-color: #ef4444; box-shadow: 0 0 8px #ef4444; }
+body {
+    background-color: var(--bg);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    -webkit-user-select: none;
+    user-select: none;
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+
+#management-app {
+    display: block;
+    max-width: 600px;
+    width: 100%;
+    margin: 8px;
+    padding: 16px;
+    padding-right: 38px;
+    border-radius: 24px;
+    position: relative;
+}
+
+/* Header & Profile Avatar with Sliding White Light Sheen */
+.header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 12px;
+}
+
+.header-brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-avatar-box {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 2px solid rgba(251, 191, 36, 0.65);
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.25), inset 0 0 10px rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.profile-avatar-box:hover {
+    transform: scale(1.06);
+    border-color: #ffffff;
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.45);
+}
+
+.profile-avatar-box:active {
+    transform: scale(0.95);
+}
+
+.profile-avatar-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.profile-placeholder-icon {
+    color: var(--success);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.9;
+}
+
+/* Glowing White Light Flash Sliding Shining Effect */
+.profile-avatar-box::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -130%;
+    width: 75%;
+    height: 200%;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.35) 35%,
+        rgba(255, 255, 255, 0.95) 50%,
+        rgba(255, 255, 255, 0.35) 65%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: rotate(28deg);
+    pointer-events: none;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95));
+    animation: whiteFlashSheen 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes whiteFlashSheen {
+    0% {
+        left: -130%;
+    }
+    38% {
+        left: 160%;
+    }
+    100% {
+        left: 160%;
+    }
+}
+
+.header-title-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.header-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #fbbf24 0%, #fef08a 60%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+}
+
+.header-subtitle {
+    font-weight: 600;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-light);
+    margin-top: 2px;
+}
+
+#syncStatusLine {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    color: var(--text-light);
+    transition: all 0.3s ease;
+}
+
+/* Sticky Search Bar */
+.search-container {
+    position: sticky;
+    top: 0;
+    z-index: 1001;
+    background: rgba(9, 13, 22, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 8px 0 12px 0;
+    margin: 0 -4px;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+#customerSearch {
+    width: 100%;
+    padding: 13px 38px 13px 15px;
+    border: 1px solid var(--border-bright);
+    border-radius: 14px;
+    background: rgba(20, 28, 45, 0.9);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    -webkit-user-select: text;
+    user-select: text;
+    outline: none;
+}
+
+#customerSearch:focus {
+    border-color: var(--success);
+    box-shadow: 0 0 0 3px var(--success-glow), 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+#customerSearch::placeholder {
+    color: #64748b;
+}
+
+.search-results {
+    background: rgba(18, 25, 42, 0.97);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 14px;
+    margin-top: 6px;
+    max-height: 270px;
+    overflow-y: auto;
+    display: none;
+    border: 1px solid var(--border-bright);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+
+.search-results div {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    color: var(--success);
+    font-size: 0.92rem;
+    transition: background 0.15s ease;
+}
+
+.search-results div:last-child {
+    border-bottom: none;
+}
+
+.search-results div:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* Floating Alphabet Rail */
+.alpha-nav {
+    position: fixed;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    z-index: 1000;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    padding: 6px 2px;
+    border-radius: 999px;
+    max-height: 88vh;
+    overflow-y: auto;
+    display: flex;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.alpha-nav a {
+    font-size: 10px;
+    color: var(--text-light);
+    padding: 2px 6px;
+    text-decoration: none;
+    text-align: center;
+    font-weight: 700;
+    display: block;
+    line-height: 1.45;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+}
+
+.alpha-nav a:hover, .alpha-nav a:active {
+    color: var(--bg);
+    background: var(--success);
+}
+
+/* Top Action Buttons */
+.btn-container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+/* Shortcut Bar */
+.shortcut-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 18px;
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 8px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    height: 54px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.shortcut-box {
+    flex: 1;
+    height: 100%;
+    border: 1px dashed rgba(148, 163, 184, 0.35);
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    color: var(--text-light);
+    font-size: 8px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.15;
+    overflow: hidden;
+    padding: 2px;
+    transition: all 0.2s ease;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.shortcut-box:hover {
+    border-color: var(--text-dark);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.shortcut-box.filled {
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #fef08a;
+    background: linear-gradient(145deg, rgba(16, 185, 129, 0.14) 0%, rgba(15, 23, 42, 0.6) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Section Letter Header */
+.letter-header {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--success);
+    font-size: 1.15rem;
+    font-weight: 800;
+    padding: 10px 4px 6px 4px;
+    border-bottom: 1px solid var(--border-bright);
+    margin-top: 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.total-credit-grey {
+    color: var(--text-light);
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-left: 10px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 3px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    transition: all 0.2s ease;
+}
+
+.total-credit-grey:hover {
+    color: #ffffff;
+    border-color: var(--border-bright);
+}
+
+/* Customer Card */
+.customer-box {
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 16px;
+    border-radius: 18px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    position: relative;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.customer-box:hover {
+    border-color: var(--border-bright);
+    background: var(--card-hover);
+}
+
+.customer-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1.08rem;
+    color: var(--text-dark);
+    cursor: pointer;
+    padding-right: 85px;
+    letter-spacing: -0.01em;
+}
+
+.total-amount {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.42rem;
+    color: var(--success);
+    margin: 6px 0 8px 0;
+    display: inline-block;
+    cursor: pointer;
+    text-shadow: 0 2px 12px rgba(251, 191, 36, 0.2);
+}
+
+.last-update-tag {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: rgba(15, 23, 42, 0.75);
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border-bright);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.last-update-tag:hover {
+    background: var(--accent-blue);
+    color: #ffffff;
+    border-color: var(--accent-blue);
+}
+
+.input-box {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    margin: 8px 0 10px 0;
+    font-size: 0.98rem;
+    font-weight: 600;
+    background: rgba(9, 13, 22, 0.65);
+    color: #ffffff;
+    -webkit-user-select: text;
+    user-select: text;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-box:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.input-box::placeholder {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.button-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.btn {
+    padding: 11px 14px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+    letter-spacing: 0.01em;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn-add {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 14px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-add:hover {
+    filter: brightness(1.08);
+}
+
+.btn-receive {
+    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 14px var(--receive-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn-receive:hover {
+    filter: brightness(1.08);
+}
+
+.btn-backup {
+    background: rgba(30, 41, 59, 0.85);
+    color: #e2e8f0;
+    border: 1px solid var(--border-bright);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.btn-backup:hover {
+    background: rgba(51, 65, 85, 0.95);
+    color: #ffffff;
+}
+
+.add-new-section {
+    margin-top: 28px;
+    padding: 20px;
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 20px;
+    border: 1px dashed rgba(148, 163, 184, 0.35);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.bottom-spacer {
+    height: 260px;
+}
+
+/* History & Modals */
+#historyOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(4, 7, 15, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 9999;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+}
+
+.history-modal {
+    background: #141c2d;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 22px;
+    border: 1px solid var(--border-bright);
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+.history-header {
+    padding: 18px;
+    background: #0f1624;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--success);
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+}
+
+#histContent {
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.history-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.history-close {
+    padding: 15px;
+    text-align: center;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    cursor: pointer;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.show-all-btn {
+    width: 100%;
+    margin: 12px 0;
+    padding: 13px;
+    background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+    color: white;
+    border: 1px solid var(--border-bright);
+    border-radius: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+/* Toast Notification */
+.mini-popup {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(12px);
+    color: #f8fafc;
+    border: 1px solid var(--border-bright);
+    padding: 9px 14px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    z-index: 10000;
+    animation: popupSlideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: opacity 0.4s ease;
+}
+
+@keyframes popupSlideIn {
+    from { transform: translateX(50px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.popup-icon { width: 15px; height: 15px; flex-shrink: 0; }
+.popup-success { color: #10b981; }
+.popup-error { color: #f43f5e; }
+
+/* Live Signal Indicator */
+.signal-indicator {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.signal-green {
+    background-color: #10b981;
+    box-shadow: 0 0 10px #10b981, 0 0 20px rgba(16, 185, 129, 0.6);
+}
+
+.signal-yellow {
+    background-color: #f59e0b;
+    box-shadow: 0 0 10px #f59e0b, 0 0 20px rgba(245, 158, 11, 0.6);
+}
+
+.signal-red {
+    background-color: #f43f5e;
+    box-shadow: 0 0 10px #f43f5e, 0 0 20px rgba(244, 63, 94, 0.6);
+}
 </style>
 </head>
 <body oncontextmenu="return false;">
+
+<!-- History Modal -->
 <div id="historyOverlay" onclick="closeHistory()">
     <div class="history-modal" onclick="event.stopPropagation()">
         <div id="histHeader" class="history-header">Recent History</div>
@@ -67,21 +693,52 @@ body { background-color: var(--bg); margin: 0; padding: 0; display: flex; justif
         <div class="history-close" onclick="closeHistory()">CLOSE</div>
     </div>
 </div>
+
+<!-- Main App Container -->
 <div id="management-app">
-    <div class="header-row" id="mainHeader"><div class="header-title">Haider Sweets <span style="font-weight: 400; font-size: 0.75rem; color: #ffffff;">(Wholesale Business)</span></div></div>
+    <div class="header-row" id="mainHeader">
+        <div class="header-brand-wrap">
+            <!-- Round Profile Avatar with Persistent Upload & Sliding White Light Flash -->
+            <div class="profile-avatar-box" onclick="triggerProfileUpload()" title="Tap to upload profile photo">
+                <img id="headerProfileImg" src="" alt="Profile" style="display:none;">
+                <div id="headerProfilePlaceholder" class="profile-placeholder-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+            </div>
+            <input type="file" id="profileImgInput" accept="image/*" style="display:none" onchange="handleProfileImageUpload(event)">
+            
+            <div class="header-title-group">
+                <div class="header-title">Haider Sweets</div>
+                <div class="header-subtitle">Wholesale Ledger Pro</div>
+            </div>
+        </div>
+    </div>
+
     <div id="syncStatusLine">Last Sync: Never</div>
+
     <div class="search-container">
         <div style="position: relative;">
-            <div id="smsTimer" style="position:absolute; right:2px; top:-16px; font-weight:bold; color:var(--amber); font-size:0.75rem; display:none; z-index: 1002;"></div>
+            <div id="smsTimer" style="position:absolute; right:4px; top:-18px; font-weight:700; color:var(--amber); font-size:0.75rem; display:none; z-index: 1002;"></div>
             <input type="text" id="customerSearch" oninput="searchCustomer()" onfocus="handleSearchFocus()" placeholder="🔍 Search Customers..." autocomplete="off">
             <div id="liveSignal" class="signal-indicator signal-red"></div>
         </div>
         <div id="searchResults" class="search-results"></div>
     </div>
+
     <div id="alpha-nav" class="alpha-nav"></div>
-    <div class="btn-container" id="topButtons" style="display: flex; gap: 10px; margin-bottom: 20px;">
-        <button class="btn btn-backup" id="backupBtn" style="flex:1" onclick="handleBackup()" onmousedown="startBackupHold()" onmouseup="clearBackupHold()" onmouseleave="clearBackupHold()" ontouchstart="startBackupHold()" ontouchend="clearBackupHold()">⌛ Backup</button>
-        <button class="btn btn-backup" style="flex:1" onclick="handleRestore()">⏳ Restore</button>
+
+    <div class="btn-container" id="topButtons">
+        <button class="btn btn-backup" id="backupBtn" style="flex:1" onclick="handleBackup()" onmousedown="startBackupHold()" onmouseup="clearBackupHold()" onmouseleave="clearBackupHold()" ontouchstart="startBackupHold()" ontouchend="clearBackupHold()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            Backup
+        </button>
+        <button class="btn btn-backup" style="flex:1" onclick="handleRestore()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Restore
+        </button>
         <input type="file" id="fileInput" style="display:none" onchange="restoreFromFile(event)">
     </div>
     
@@ -92,48 +749,55 @@ body { background-color: var(--bg); margin: 0; padding: 0; display: flex; justif
     <button class="show-all-btn" style="width:100%; display:none; margin-top:15px; margin-bottom: 20px;" id="showAllBtnTop" onclick="clearSearch()">Show All Customers</button>
 
     <div id="add-new-section" class="add-new-section">
-        <h3 style="margin-top:0; font-size:1rem; color:var(--text-dark)">+ Add New Customer</h3>
+        <h3 style="margin-top:0; margin-bottom:12px; font-family:'Plus Jakarta Sans',sans-serif; font-size:1.05rem; color:var(--text-dark); display:flex; align-items:center; gap:8px;">
+            <span style="color:var(--primary); font-size:1.25rem;">+</span> Add New Customer
+        </h3>
         <input id="newCustomerName" type="text" placeholder="Customer Name" class="input-box">
         <div style="position: relative;">
-            <input id="newCustomerPhone" type="text" placeholder="Phone Number" class="input-box">
-            <div onclick="pickContact()" style="position: absolute; right: 12px; top: 18px; cursor: pointer; font-size: 1.4rem;" title="Pick from Contacts">👥</div>
+            <input id="newCustomerPhone" type="text" placeholder="Phone Number" class="input-box" style="padding-right: 44px;">
+            <div onclick="pickContact()" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-light); display:flex; align-items:center;" title="Pick from Contacts">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </div>
         </div>
-        <button class="btn btn-add" style="width:100%" onclick="addNewCustomer()">Create Account</button>
+        <button class="btn btn-add" style="width:100%; margin-top:4px;" onclick="addNewCustomer()">Create Account</button>
     </div>
     <div class="bottom-spacer"></div>
 </div>
-<div id="customModalOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:10005; display:none; justify-content:center; align-items:center;">
-    <div style="background:#2c2c2c; width:90%; max-width:350px; border-radius:16px; border:1px solid var(--border); overflow:hidden; display:flex; flex-direction:column; font-family:'Inter',sans-serif; box-shadow:0 4px 20px rgba(0,0,0,0.5);">
-        <div id="customModalMessage" style="padding:20px; color:var(--text-dark); font-weight:600; text-align:center; font-size:1rem; border-bottom:1px solid rgba(255,255,255,0.05); white-space:pre-wrap;"></div>
-        <div id="customModalInputContainer" style="padding:15px; display:none; border-bottom:1px solid rgba(255,255,255,0.05);">
+
+<!-- Custom Dialog Modal -->
+<div id="customModalOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(4,7,15,0.82); backdrop-filter:blur(8px); z-index:10005; display:none; justify-content:center; align-items:center; padding:16px;">
+    <div style="background:#141c2d; width:100%; max-width:350px; border-radius:20px; border:1px solid var(--border-bright); overflow:hidden; display:flex; flex-direction:column; font-family:'Inter',sans-serif; box-shadow:0 20px 50px rgba(0,0,0,0.75);">
+        <div id="customModalMessage" style="padding:22px 20px; color:var(--text-dark); font-weight:600; text-align:center; font-size:0.98rem; border-bottom:1px solid var(--border); white-space:pre-wrap;"></div>
+        <div id="customModalInputContainer" style="padding:15px; display:none; border-bottom:1px solid var(--border);">
             <input type="text" id="customModalInput" class="input-box" style="margin:0; width:100%; box-sizing:border-box;">
         </div>
         <div id="customModalChoices" style="display:none; flex-direction:column; max-height:250px; overflow-y:auto;"></div>
-        <div id="customModalButtons" style="display:flex; justify-content: space-evenly; padding: 15px 0; background: transparent;">
-            <button id="customModalCancel" style="background:transparent; color:white; border:none; font-weight:700; cursor:pointer; padding: 10px 20px; font-size: 1rem;">Cancel</button>
-            <button id="customModalOk" style="background:transparent; color:var(--amber); border:none; font-weight:700; cursor:pointer; padding: 10px 20px; font-size: 1rem;">OK</button>
+        <div id="customModalButtons" style="display:flex; justify-content: space-evenly; padding: 12px 0; background: rgba(15, 23, 42, 0.5);">
+            <button id="customModalCancel" style="background:transparent; color:var(--text-light); border:none; font-weight:700; cursor:pointer; padding: 10px 24px; font-size: 0.95rem;">Cancel</button>
+            <button id="customModalOk" style="background:transparent; color:var(--success); border:none; font-weight:700; cursor:pointer; padding: 10px 24px; font-size: 0.95rem;">OK</button>
         </div>
     </div>
 </div>
 
-<div id="editCustomerOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:10006; display:none; justify-content:center; align-items:center;">
-    <div style="background:#2c2c2c; width:90%; max-width:350px; border-radius:16px; border:1px solid var(--border); padding:20px; box-sizing:border-box;">
-        <h3 style="color:var(--success); margin-top:0; margin-bottom: 20px; text-align:center; font-family:'Inter',sans-serif;">Edit Customer</h3>
-        <div style="display:flex; align-items:center; margin-bottom:15px; position:relative; background:#1e1e1e; border:1px solid var(--border); border-radius:8px;">
-            <input type="text" id="editCustName" class="input-box" style="margin:0; flex:1; border:none; background:transparent;" placeholder="Name">
-            <div onclick="copyEditInput('editCustName')" style="cursor:pointer; padding:10px; color:var(--text-light); display:flex; align-items:center;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+<!-- Edit Customer Modal -->
+<div id="editCustomerOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(4,7,15,0.82); backdrop-filter:blur(8px); z-index:10006; display:none; justify-content:center; align-items:center; padding:16px;">
+    <div style="background:#141c2d; width:100%; max-width:350px; border-radius:20px; border:1px solid var(--border-bright); padding:22px; box-sizing:border-box; box-shadow:0 20px 50px rgba(0,0,0,0.75);">
+        <h3 style="color:var(--success); margin-top:0; margin-bottom: 20px; text-align:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800;">Edit Customer</h3>
+        <div style="display:flex; align-items:center; margin-bottom:14px; position:relative; background:rgba(9,13,22,0.7); border:1px solid var(--border-bright); border-radius:12px;">
+            <input type="text" id="editCustName" class="input-box" style="margin:0; flex:1; border:none; background:transparent; box-shadow:none;" placeholder="Name">
+            <div onclick="copyEditInput('editCustName')" style="cursor:pointer; padding:10px 12px; color:var(--text-light); display:flex; align-items:center;" title="Copy Name">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
             </div>
         </div>
-        <div style="display:flex; align-items:center; margin-bottom:25px; position:relative; background:#1e1e1e; border:1px solid var(--border); border-radius:8px;">
-            <input type="text" id="editCustPhone" class="input-box" style="margin:0; flex:1; border:none; background:transparent;" placeholder="Phone">
-            <div onclick="copyEditInput('editCustPhone')" style="cursor:pointer; padding:10px; color:var(--text-light); display:flex; align-items:center;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        <div style="display:flex; align-items:center; margin-bottom:22px; position:relative; background:rgba(9,13,22,0.7); border:1px solid var(--border-bright); border-radius:12px;">
+            <input type="text" id="editCustPhone" class="input-box" style="margin:0; flex:1; border:none; background:transparent; box-shadow:none;" placeholder="Phone">
+            <div onclick="copyEditInput('editCustPhone')" style="cursor:pointer; padding:10px 12px; color:var(--text-light); display:flex; align-items:center;" title="Copy Phone">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
             </div>
         </div>
         <div style="display:flex; justify-content:space-evenly;">
-            <button onclick="closeEditModal()" style="background:transparent; color:white; border:none; font-weight:700; cursor:pointer; padding:10px 20px; font-size:1rem;">Cancel</button>
-            <button id="saveEditBtn" style="background:transparent; color:var(--amber); border:none; font-weight:700; cursor:pointer; padding:10px 20px; font-size:1rem;">Save</button>
+            <button onclick="closeEditModal()" style="background:transparent; color:var(--text-light); border:none; font-weight:700; cursor:pointer; padding:10px 24px; font-size:0.95rem;">Cancel</button>
+            <button id="saveEditBtn" style="background:transparent; color:var(--success); border:none; font-weight:700; cursor:pointer; padding:10px 24px; font-size:0.95rem;">Save</button>
         </div>
     </div>
 </div>
@@ -202,6 +866,7 @@ window.triggerAppsScriptBackup = async function() {
     if (!scriptUrl || !navigator.onLine) return;
     try { fetch(scriptUrl, { mode: 'no-cors' }); } catch(e) {}
 };
+
 window.syncIndividual = async function(cust) {
     if (localStorage.getItem('sync_blocked') === 'true') { window.checkSyncIntegrity(); return; }
     if (window.currentSignal === 'red' || !navigator.onLine || window.customers.length <= 15) { 
@@ -347,6 +1012,62 @@ window.pullFromCloud = async function() {
 };
 </script>
 <script>
+// Profile Image Upload & LocalStorage Persistence Logic
+function loadSavedProfileImage() {
+    const savedImg = localStorage.getItem('haider_profile_avatar');
+    const imgEl = document.getElementById('headerProfileImg');
+    const placeholderEl = document.getElementById('headerProfilePlaceholder');
+    if (savedImg && imgEl && placeholderEl) {
+        imgEl.src = savedImg;
+        imgEl.style.display = 'block';
+        placeholderEl.style.display = 'none';
+    }
+}
+
+window.triggerProfileUpload = function() {
+    const input = document.getElementById('profileImgInput');
+    if (input) input.click();
+};
+
+window.handleProfileImageUpload = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+        window.showMiniPopup("Please select an image file", "error");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            // Compress & resize cleanly to square 180x180 so localStorage stays fast & safe
+            const canvas = document.createElement('canvas');
+            const size = 180;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+            try {
+                localStorage.setItem('haider_profile_avatar', compressedDataUrl);
+                loadSavedProfileImage();
+                window.showMiniPopup("Profile Photo Updated", "success");
+            } catch (err) {
+                window.showMiniPopup("Storage limit reached", "error");
+            }
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+};
+
 window.showCustomModal = function(options) {
     return new Promise(resolve => {
         const overlay = document.getElementById('customModalOverlay');
@@ -354,7 +1075,6 @@ window.showCustomModal = function(options) {
         const inpCont = document.getElementById('customModalInputContainer');
         const inpEl = document.getElementById('customModalInput');
         const choicesEl = document.getElementById('customModalChoices');
-        const btnCont = document.getElementById('customModalButtons');
         const btnCancel = document.getElementById('customModalCancel');
         const btnOk = document.getElementById('customModalOk');
 
@@ -374,7 +1094,7 @@ window.showCustomModal = function(options) {
             choicesEl.innerHTML = '';
             options.choices.forEach(c => {
                 let div = document.createElement('div');
-                div.style.cssText = "padding:15px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.05); color:var(--success); font-weight:600; cursor:pointer;";
+                div.style.cssText = "padding:15px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.06); color:var(--success); font-weight:600; cursor:pointer;";
                 div.innerText = c.label;
                 div.onclick = () => { close(); resolve(c.value); };
                 choicesEl.appendChild(div);
@@ -485,19 +1205,28 @@ function refreshSyncLine(msg, isSuccess = false, isAmber = false, isError = fals
     const time = localStorage.getItem('storedSyncTime') || "Never";
     if (syncTimeout) clearTimeout(syncTimeout);
     if (localStorage.getItem('sync_blocked') === 'true' && !isAmber && !isSuccess) {
-        statusEl.innerHTML = "Sync Blocked: Use Backup Button"; 
-        statusEl.style.color = "#ef4444";
+        statusEl.innerHTML = "● Sync Blocked: Use Backup Button"; 
+        statusEl.style.color = "#f43f5e";
+        statusEl.style.borderColor = "rgba(244, 63, 94, 0.35)";
         return; 
     }
-    if (isError) { statusEl.innerHTML = msg; statusEl.style.color = "#ef4444"; } 
-    else if (isAmber) { statusEl.innerHTML = msg || "Syncing...."; statusEl.style.color = "#f59e0b";
+    if (isError) {
+        statusEl.innerHTML = `● ${msg}`;
+        statusEl.style.color = "#f43f5e";
+        statusEl.style.borderColor = "rgba(244, 63, 94, 0.35)";
+    } else if (isAmber) {
+        statusEl.innerHTML = `● ${msg || "Syncing...."}`;
+        statusEl.style.color = "#f59e0b";
+        statusEl.style.borderColor = "rgba(245, 158, 11, 0.35)";
         syncTimeout = setTimeout(() => { if(statusEl.innerHTML && statusEl.innerHTML.includes("Syncing")) refreshSyncLine(time, false); }, 16000);
     } else if (isSuccess) { 
-        statusEl.innerHTML = msg.length > 20 ? msg : `Last Sync at ${msg}`; 
-        statusEl.style.color = "#059669"; 
+        statusEl.innerHTML = msg.length > 20 ? `● ${msg}` : `● Last Sync at ${msg}`; 
+        statusEl.style.color = "#10b981"; 
+        statusEl.style.borderColor = "rgba(16, 185, 129, 0.35)";
     } else { 
-        statusEl.innerHTML = time === "Never" ? "Last Sync: Never" : (time.length > 20 ? time : `Last Sync at ${time}`); 
-        statusEl.style.color = "#9ca3af"; 
+        statusEl.innerHTML = time === "Never" ? "● Last Sync: Never" : (time.length > 20 ? `● ${time}` : `● Last Sync at ${time}`); 
+        statusEl.style.color = "#94a3b8"; 
+        statusEl.style.borderColor = "rgba(255, 255, 255, 0.08)";
     }
 }
 
@@ -507,7 +1236,11 @@ window.checkSyncIntegrity = function() {
     if (lastEditTS > lastSyncTS && window.customers.length > 15) { localStorage.setItem('sync_blocked', 'true'); }
     if (localStorage.getItem('sync_blocked') === 'true') {
         const statusEl = document.getElementById('syncStatusLine');
-        if (statusEl && !statusEl.innerHTML.includes("Syncing")) { statusEl.innerHTML = "Sync Blocked: Use Backup Button"; statusEl.style.color = "#ef4444"; }
+        if (statusEl && !statusEl.innerHTML.includes("Syncing")) {
+            statusEl.innerHTML = "● Sync Blocked: Use Backup Button";
+            statusEl.style.color = "#f43f5e";
+            statusEl.style.borderColor = "rgba(244, 63, 94, 0.35)";
+        }
     }
 };
 
@@ -772,7 +1505,7 @@ function updateUI() {
             let char = nameForChar.trim().charAt(0).toUpperCase();
             return /[A-Z]/.test(char) ? char : '#';
         }))].sort();
-        alphaNav.innerHTML = `<a href="#add-new-section" style="font-size: 18px; margin-bottom: 5px;">+</a>`;
+        alphaNav.innerHTML = `<a href="#add-new-section" style="font-size: 16px; margin-bottom: 4px; color: var(--primary);">+</a>`;
         activeLetters.forEach(char => { alphaNav.innerHTML += `<a href="#letter-${char === '#' ? 'HASH' : char}">${char}</a>`; });
     }
 
@@ -784,7 +1517,7 @@ function updateUI() {
         let char = nameForChar.trim().charAt(0).toUpperCase();
         if (!/[A-Z]/.test(char)) char = '#';
         if (char !== lastLetter && singleViewId === null) {
-            currentHTML += `<div id="letter-${char === '#' ? 'HASH' : char}" class="letter-header"><div><span>${char}</span>${lastLetter === '' ? `<span class="total-credit-grey" onclick="showCalculatedLastUpdate()">~ ${formatAmount(Math.round(totalMoney))}</span><svg onclick="startNonActiveFlow()" title="Non-Active Customers" style="margin-left: 10px; cursor:pointer; vertical-align:middle; width:20px; height:20px; color:#9ca3af; transition: color 0.2s;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='#9ca3af'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>` : ''}</div></div>`;
+            currentHTML += `<div id="letter-${char === '#' ? 'HASH' : char}" class="letter-header"><div style="display:flex; align-items:center;"><span>${char}</span>${lastLetter === '' ? `<span class="total-credit-grey" onclick="showCalculatedLastUpdate()">~ ${formatAmount(Math.round(totalMoney))}</span><svg onclick="startNonActiveFlow()" title="Non-Active Customers" style="margin-left: 10px; cursor:pointer; vertical-align:middle; width:19px; height:19px; color:#94a3b8; transition: color 0.2s;" onmouseover="this.style.color='var(--amber)'" onmouseout="this.style.color='#94a3b8'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>` : ''}</div></div>`;
             lastLetter = char;
         }
         let displayTime = "";
@@ -800,15 +1533,15 @@ function updateUI() {
         const isLast = window.nonActiveIndex >= window.nonActiveList.length - 1;
         const isFirst = window.nonActiveIndex === 0;
         currentHTML += `<div style="display:flex; justify-content:space-between; margin-top:20px; gap:10px;">
-            <button onclick="prevNonActive()" style="flex:1; padding:12px; background:#3b82f6; color:white; border:none; border-radius:8px; font-weight:700; ${isFirst ? 'opacity:0.5; pointer-events:none;' : ''}">Back</button>
-            <button onclick="nextNonActive()" style="flex:1; padding:12px; background:#3b82f6; color:white; border:none; border-radius:8px; font-weight:700;">${isLast ? 'Last' : 'Next'}</button>
+            <button onclick="prevNonActive()" class="btn" style="flex:1; background:linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color:white; ${isFirst ? 'opacity:0.45; pointer-events:none;' : ''}">Back</button>
+            <button onclick="nextNonActive()" class="btn" style="flex:1; background:linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color:white;">${isLast ? 'Last' : 'Next'}</button>
         </div>`;
     } else if (window.newCustMode && singleViewId !== null) {
         const isLast = window.newCustIndex >= window.newCustList.length - 1;
         const isFirst = window.newCustIndex === 0;
         currentHTML += `<div style="display:flex; justify-content:space-between; margin-top:20px; gap:10px;">
-            <button onclick="prevNewCust()" style="flex:1; padding:12px; background:#3b82f6; color:white; border:none; border-radius:8px; font-weight:700; ${isFirst ? 'opacity:0.5; pointer-events:none;' : ''}">Back</button>
-            <button onclick="nextNewCust()" style="flex:1; padding:12px; background:#3b82f6; color:white; border:none; border-radius:8px; font-weight:700;">${isLast ? 'Last' : 'Next'}</button>
+            <button onclick="prevNewCust()" class="btn" style="flex:1; background:linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color:white; ${isFirst ? 'opacity:0.45; pointer-events:none;' : ''}">Back</button>
+            <button onclick="nextNewCust()" class="btn" style="flex:1; background:linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color:white;">${isLast ? 'Last' : 'Next'}</button>
         </div>`;
     }
     
@@ -826,14 +1559,14 @@ function renderHashCustomersSuggestions(res, qInput) {
     const hashTotal = hashFiltered.reduce((sum, c) => sum + (c ? (c.total || 0) : 0), 0);
     const hashSummaryRow = document.createElement('div');
     hashSummaryRow.innerHTML = `<span style="color:#ffffff; font-weight:700;">Rs. ${formatAmount(Math.round(hashTotal))}</span>`;
-    hashSummaryRow.style.background = 'rgba(255, 193, 7, 0.1)';
+    hashSummaryRow.style.background = 'rgba(251, 191, 36, 0.12)';
     hashSummaryRow.style.cursor = 'default';
     res.appendChild(hashSummaryRow);
 
     hashFiltered.forEach(c => {
         const row = document.createElement('div');
         let searchName = getCleanDisplayName(c.name);
-        row.innerHTML = `<span style="color:var(--success);">${searchName}</span> <span style="color:#ffffff; font-weight:500;">(Rs. ${formatAmount(Math.round(c.total))})</span>`;
+        row.innerHTML = `<span style="color:var(--success); font-weight:600;">${searchName}</span> <span style="color:#cbd5e1; font-weight:500;">(Rs. ${formatAmount(Math.round(c.total))})</span>`;
         row.onclick = () => { 
             if (window.assigningShortcutIndex !== undefined) {
                 let shortcuts = JSON.parse(localStorage.getItem('shortcuts')) || [null,null,null,null,null,null];
@@ -903,7 +1636,7 @@ function searchCustomer() {
             const hashTotal = filtered.reduce((sum, c) => sum + (c ? (c.total || 0) : 0), 0);
             const hashSummaryRow = document.createElement('div');
             hashSummaryRow.innerHTML = `<span style="color:#ffffff; font-weight:700;">Rs. ${formatAmount(Math.round(hashTotal))}</span>`;
-            hashSummaryRow.style.background = 'rgba(255, 193, 7, 0.1)';
+            hashSummaryRow.style.background = 'rgba(251, 191, 36, 0.12)';
             hashSummaryRow.style.cursor = 'default';
             res.appendChild(hashSummaryRow);
         }
@@ -912,6 +1645,7 @@ function searchCustomer() {
             const newRow = document.createElement('div');
             newRow.textContent = "⭐ New Customers";
             newRow.style.color = '#3b82f6';
+            newRow.style.fontWeight = '700';
             newRow.onclick = () => {
                 res.style.display = 'none'; qInput.value = '';
                 startNewCustomersFlow();
@@ -922,7 +1656,7 @@ function searchCustomer() {
         filtered.forEach(c => {
             const row = document.createElement('div');
             let searchName = getCleanDisplayName(c.name);
-            row.innerHTML = `<span style="color:var(--success);">${searchName}</span> <span style="color:#ffffff; font-weight:500;">(Rs. ${formatAmount(Math.round(c.total))})</span>`;
+            row.innerHTML = `<span style="color:var(--success); font-weight:600;">${searchName}</span> <span style="color:#cbd5e1; font-weight:500;">(Rs. ${formatAmount(Math.round(c.total))})</span>`;
             row.onclick = () => { 
                 if (window.assigningShortcutIndex !== undefined) {
                     let shortcuts = JSON.parse(localStorage.getItem('shortcuts')) || [null,null,null,null,null,null];
@@ -941,6 +1675,7 @@ function searchCustomer() {
         const createRow = document.createElement('div');
         createRow.textContent = `+ Create: ${qInput.value}`;
         createRow.style.color = 'var(--amber)';
+        createRow.style.fontWeight = '700';
         createRow.onclick = () => {
             document.getElementById('newCustomerName').value = qInput.value;
             window.location.hash = "add-new-section";
@@ -1093,7 +1828,7 @@ function showHistory(id) {
             const monthsCount = Math.max(1, Math.round(diffDays / 30));
             const monthLabel = monthsCount === 1 ? '1 month' : `${monthsCount} months`;
             summaryHTML += `<div style="color:#ffffff; font-size:0.78rem; font-weight:500; margin-top:6px;">${formatAmount(Math.round(totalReceived))} received in past ${monthLabel}</div>`;
-            summaryHTML += `<div style="color:#9ca3af; font-size:0.72rem; font-weight:500; margin-top:2px;">${formatAmount(Math.round(lastMonthReceived))} per month</div>`;
+            summaryHTML += `<div style="color:#94a3b8; font-size:0.72rem; font-weight:500; margin-top:2px;">${formatAmount(Math.round(lastMonthReceived))} per month</div>`;
         } else {
             const dayLabel = diffDays === 1 ? '1 day' : `${diffDays} days`;
             summaryHTML += `<div style="color:#ffffff; font-size:0.78rem; font-weight:500; margin-top:6px;">${formatAmount(Math.round(totalReceived))} received in past ${dayLabel}</div>`;
@@ -1116,9 +1851,9 @@ function showHistory(id) {
                 dispName = prod.charAt(0).toUpperCase() + prod.slice(1);
             }
         }
-        h += `<div class="history-item"><div style="font-weight:600; font-size:0.95rem; color:${isAdd?'#059669':'#ef4444'}">${dispName} :- ${formatAmount(dispAmount)}</div><div style="color:#e5e7eb; font-weight:600; font-size:0.95rem; margin: 2px 0;">Total Bill :- ${formatAmount(it.t)}</div><div style="font-weight:600; font-size:0.8rem; color:#9ca3af">${it.d}</div></div>`; 
+        h += `<div class="history-item"><div style="font-weight:700; font-size:0.95rem; color:${isAdd?'#10b981':'#f43f5e'}">${dispName} :- ${formatAmount(dispAmount)}</div><div style="color:#f8fafc; font-weight:600; font-size:0.92rem; margin: 3px 0;">Total Bill :- ${formatAmount(it.t)}</div><div style="font-weight:600; font-size:0.78rem; color:#94a3b8">${it.d}</div></div>`; 
     });
-    document.getElementById('histContent').innerHTML = h || `<div style="padding:20px; text-align:center; color:#9ca3af">No History</div>`;
+    document.getElementById('histContent').innerHTML = h || `<div style="padding:24px; text-align:center; color:#94a3b8">No History</div>`;
     document.getElementById('historyOverlay').style.display = 'flex';
 }
 
@@ -1223,7 +1958,7 @@ function showCalculatedLastUpdate() {
     if (logs.length > 0) {
         logs.forEach((log, index) => {
             const color = index % 2 === 0 ? '#3b82f6' : 'var(--amber)';
-            h += `<div class="history-item" style="color: ${color}; font-weight: 400; font-size: 0.8rem;">${logs.length - index}. ${log}</div>`;
+            h += `<div class="history-item" style="color: ${color}; font-weight: 500; font-size: 0.82rem;">${logs.length - index}. ${log}</div>`;
         });
     } else {
         let latest = null;
@@ -1238,13 +1973,14 @@ function showCalculatedLastUpdate() {
             }
         });
         if (latest) h = `<div class="history-item" style="color:#3b82f6">Latest: ${latest.name}<br>${latest.time}</div>`;
-        else h = `<div style="padding:20px; text-align:center; color:#9ca3af">No updates recorded yet.</div>`;
+        else h = `<div style="padding:20px; text-align:center; color:#94a3b8">No updates recorded yet.</div>`;
     }
     document.getElementById('histContent').innerHTML = h;
     document.getElementById('historyOverlay').style.display = 'flex';
 }
 
 document.addEventListener('DOMContentLoaded', () => { 
+    loadSavedProfileImage();
     updateUI(); 
     window.checkSyncIntegrity();
     refreshSyncLine(localStorage.getItem('storedSyncTime'), false);
